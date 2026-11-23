@@ -35,12 +35,12 @@ new class extends Component {
 
                 <div class="hero-buttons">
 
-                    <a href="umrah-list.html" class="gold-btn">
+                    <a href="{{url('/umrah/packages')}}" class="gold-btn">
                         Explore Umrah Packages
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
 
-                    <a href="about.html" class="outline-btn border-white text-white hover:text-black">
+                    <a wire:navigate.hover href="{{route('about')}}" class="outline-btn border-white text-white hover:text-black">
                         Discover Safwa
                     </a>
 
