@@ -3,16 +3,9 @@
 use Livewire\Component;
 
 new class extends Component {
-
-    public bool $con = false;
-
     public function render()
     {
-
-        if (!$this->con) {
-            return $this->view()->title('Home 1');
-        }
-        return $this->view()->title('Home 2');
+        return $this->view()->title('Home');
     }
 };
 ?>
