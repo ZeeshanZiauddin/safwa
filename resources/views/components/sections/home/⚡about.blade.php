@@ -78,7 +78,7 @@ new class extends Component {
 
                 </div>
 
-                <a href="about.html" class="gold-btn">
+                <a wire:navigate.hover href="{{ route('about') }}" class="gold-btn">
                     More About Us
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>

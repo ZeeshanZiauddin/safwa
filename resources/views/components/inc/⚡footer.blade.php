@@ -59,7 +59,7 @@ new class extends Component
 
                 <div class="footer-links">
                     <a href="index.html">Home</a>
-                    <a href="about.html">About Us</a>
+                    <a wire:navigate.hover href="{{ route('about') }}">About Us</a>
                     <a href="umrah.html">Umrah</a>
                     <a href="umrah-list.html">Umrah Packages</a>
                     <a href="contact.html">Contact Us</a>

@@ -1,8 +1,33 @@
-document.addEventListener("DOMContentLoaded", function () {
-    // =====================================
-    // NAVBAR SCROLL EFFECT
-    // =====================================
+import { createAirportPicker } from "./airports";
+import { createDatePicker } from "./datepicker";
 
+window.safwaAirportPicker = createAirportPicker;
+window.safwaDatePicker = createDatePicker;
+
+let pageAbortController = null;
+let revealObserver = null;
+
+function cleanupPageHandlers() {
+    if (pageAbortController) {
+        pageAbortController.abort();
+        pageAbortController = null;
+    }
+
+    if (revealObserver) {
+        revealObserver.disconnect();
+        revealObserver = null;
+    }
+}
+
+function getLocalToday() {
+    const today = new Date();
+
+    return new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+        .toISOString()
+        .split("T")[0];
+}
+
+function initNavbar(signal) {
     const navbar = document.getElementById("mainNavbar");
 
     if (navbar) {
@@ -16,145 +41,58 @@ document.addEventListener("DOMContentLoaded", function () {
 
         window.addEventListener("scroll", updateNavbar, {
             passive: true,
+            signal,
         });
 
-        // Check initial scroll position
         updateNavbar();
     }
-
-    // =====================================
-    // MOBILE NAVIGATION
-    // =====================================
 
     const menuToggle = document.getElementById("menuToggle");
     const navLinks = document.getElementById("navLinks");
 
     if (menuToggle && navLinks) {
-        menuToggle.addEventListener("click", function () {
-            const isOpen = navLinks.classList.toggle("show");
+        function closeMenu() {
+            navLinks.classList.remove("show");
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        }
 
-            menuToggle.setAttribute("aria-expanded", isOpen);
+        menuToggle.addEventListener(
+            "click",
+            () => {
+                const isOpen = navLinks.classList.toggle("show");
 
-            menuToggle.innerHTML = isOpen
-                ? '<i class="fa-solid fa-xmark"></i>'
-                : '<i class="fa-solid fa-bars"></i>';
+                menuToggle.setAttribute("aria-expanded", String(isOpen));
+                menuToggle.innerHTML = isOpen
+                    ? '<i class="fa-solid fa-xmark"></i>'
+                    : '<i class="fa-solid fa-bars"></i>';
+            },
+            { signal },
+        );
+
+        navLinks.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", closeMenu, { signal });
         });
 
-        // Close menu after clicking a link
-        navLinks.querySelectorAll("a").forEach(function (link) {
-            link.addEventListener("click", function () {
-                navLinks.classList.remove("show");
-
-                menuToggle.setAttribute("aria-expanded", "false");
-
-                menuToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
-            });
-        });
-
-        // Close mobile menu on desktop resize
-        window.addEventListener("resize", function () {
-            if (window.innerWidth > 767) {
-                navLinks.classList.remove("show");
-
-                menuToggle.setAttribute("aria-expanded", "false");
-
-                menuToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
-            }
-        });
+        window.addEventListener(
+            "resize",
+            () => {
+                if (window.innerWidth > 767) {
+                    closeMenu();
+                }
+            },
+            { signal },
+        );
     }
+}
 
-    // =====================================
-    // BOOKING TABS
-    // =====================================
-
-    const bookingTabs = document.querySelectorAll(".booking-tab");
-
-    const bookingPanels = document.querySelectorAll(".booking-panel");
-
-    bookingTabs.forEach(function (tab) {
-        tab.addEventListener("click", function () {
-            // Remove active from all tabs
-            bookingTabs.forEach(function (item) {
-                item.classList.remove("active");
-            });
-
-            // Hide all panels
-            bookingPanels.forEach(function (panel) {
-                panel.classList.add("hidden");
-            });
-
-            // Activate clicked tab
-            tab.classList.add("active");
-
-            // Show selected panel
-            const selectedTab = tab.getAttribute("data-tab");
-
-            const selectedPanel = document.getElementById(selectedTab);
-
-            if (selectedPanel) {
-                selectedPanel.classList.remove("hidden");
-            }
-        });
-    });
-
-    // =====================================
-    // FLIGHT FORM
-    // =====================================
-
-    const flightForm = document.getElementById("flightForm");
-
-    if (flightForm) {
-        flightForm.addEventListener("submit", function (e) {
-            e.preventDefault();
-
-            alert(
-                "Thank you! Please contact our team to confirm your flight enquiry.",
-            );
-        });
-    }
-
-    // =====================================
-    // UMRAH FORM
-    // =====================================
-
-    const umrahForm = document.getElementById("umrahForm");
-
-    if (umrahForm) {
-        umrahForm.addEventListener("submit", function (e) {
-            e.preventDefault();
-
-            alert(
-                "Thank you! Your Umrah enquiry is ready. Please contact our team to proceed.",
-            );
-        });
-    }
-    // DATE VALIDATION
-
-    const dateInputs = document.querySelectorAll('input[type="date"]');
-
-    const today = new Date();
-
-    const localToday = new Date(
-        today.getTime() - today.getTimezoneOffset() * 60000,
-    )
-        .toISOString()
-        .split("T")[0];
-
-    dateInputs.forEach(function (input) {
-        input.setAttribute("min", localToday);
-    });
-});
-
-// about js start here
-
-/* =========================================
-   SAFWA ABOUT PAGE JAVASCRIPT
-========================================= */
-
-document.addEventListener("DOMContentLoaded", () => {
+function initRevealAnimations() {
     const revealElements = document.querySelectorAll(".reveal");
 
-    // Respect reduced-motion preferences
+    if (revealElements.length === 0) {
+        return;
+    }
+
     const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -166,283 +104,292 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const observer = new IntersectionObserver(
+    revealObserver = new IntersectionObserver(
         (entries, observerInstance) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add("show");
-
                     observerInstance.unobserve(entry.target);
                 }
             });
         },
         {
-            threshold: 0.12,
-            rootMargin: "0px 0px -40px 0px",
+            threshold: 0.05,
+            rootMargin: "0px 0px -20px 0px",
         },
     );
 
     revealElements.forEach((element) => {
-        observer.observe(element);
-    });
-});
-// umrha js
+        const rect = element.getBoundingClientRect();
+        const isInInitialViewport =
+            rect.top < window.innerHeight && rect.bottom > 0;
 
-/* ==========================================
-   SAFWA UMRAH PAGE JAVASCRIPT
-========================================== */
-
-document.addEventListener("DOMContentLoaded", () => {
-    /* =================================
-     1. SCROLL REVEAL ANIMATION
-  ================================= */
-
-    const revealElements = document.querySelectorAll(".umrah-page .reveal");
-
-    const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-        revealElements.forEach((element) => {
+        if (isInInitialViewport) {
             element.classList.add("show");
-        });
-    } else {
-        const revealObserver = new IntersectionObserver(
-            (entries, observer) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("show");
-
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            {
-                threshold: 0.12,
-                rootMargin: "0px 0px -35px 0px",
-            },
-        );
-
-        revealElements.forEach((element) => {
+        } else {
             revealObserver.observe(element);
-        });
-    }
+        }
+    });
+}
 
-    /* =================================
-     2. PACKAGE FILTER
-  ================================= */
+function initBookingAndHomeForms(signal) {
+    const bookingTabs = document.querySelectorAll(".booking-tab");
+    const bookingPanels = document.querySelectorAll(".booking-panel");
 
+    bookingTabs.forEach((tab) => {
+        tab.addEventListener(
+            "click",
+            () => {
+                bookingTabs.forEach((item) => {
+                    item.classList.remove("active");
+                });
+
+                bookingPanels.forEach((panel) => {
+                    panel.classList.add("hidden");
+                });
+
+                tab.classList.add("active");
+
+                const selectedTab = tab.getAttribute("data-tab");
+                const selectedPanel = selectedTab
+                    ? document.getElementById(selectedTab)
+                    : null;
+
+                if (selectedPanel) {
+                    selectedPanel.classList.remove("hidden");
+                }
+            },
+            { signal },
+        );
+    });
+
+    const localToday = getLocalToday();
+
+    document.querySelectorAll('input[type="date"]').forEach((input) => {
+        input.setAttribute("min", localToday);
+    });
+}
+
+function initUmrahPage(signal) {
     const filterButtons = document.querySelectorAll(".package-filter");
-
     const packageCards = document.querySelectorAll(".package-card");
 
     filterButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            const selectedCategory = button.dataset.filter;
+        button.addEventListener(
+            "click",
+            () => {
+                const selectedCategory = button.dataset.filter;
 
-            filterButtons.forEach((btn) => {
-                btn.classList.remove("active");
-            });
+                filterButtons.forEach((btn) => {
+                    btn.classList.remove("active");
+                });
 
-            button.classList.add("active");
+                button.classList.add("active");
 
-            packageCards.forEach((card) => {
-                const cardCategory = card.dataset.category;
+                packageCards.forEach((card) => {
+                    const cardCategory = card.dataset.category;
+                    const shouldShow =
+                        selectedCategory === "all" ||
+                        cardCategory === selectedCategory;
 
-                const shouldShow =
-                    selectedCategory === "all" ||
-                    cardCategory === selectedCategory;
-
-                card.style.display = shouldShow ? "" : "none";
-            });
-        });
+                    card.style.display = shouldShow ? "" : "none";
+                });
+            },
+            { signal },
+        );
     });
-
-    /* =================================
-     3. FAQ ACCORDION
-  ================================= */
 
     const faqItems = document.querySelectorAll(".faq-item");
 
     faqItems.forEach((item) => {
         const question = item.querySelector(".faq-question");
 
-        question.addEventListener("click", () => {
-            const isAlreadyOpen = item.classList.contains("active");
+        if (!question) {
+            return;
+        }
 
-            faqItems.forEach((faq) => {
-                faq.classList.remove("active");
+        question.addEventListener(
+            "click",
+            () => {
+                const isAlreadyOpen = item.classList.contains("active");
 
-                faq.querySelector(".faq-question").setAttribute(
-                    "aria-expanded",
-                    "false",
-                );
-            });
+                faqItems.forEach((faq) => {
+                    faq.classList.remove("active");
 
-            if (!isAlreadyOpen) {
-                item.classList.add("active");
+                    const faqQuestion = faq.querySelector(".faq-question");
 
-                question.setAttribute("aria-expanded", "true");
-            }
-        });
-    });
-
-    /* =================================
-     4. SMOOTH INTERNAL NAVIGATION
-  ================================= */
-
-    document.querySelectorAll('.umrah-page a[href^="#"]').forEach((link) => {
-        link.addEventListener("click", (event) => {
-            const targetId = link.getAttribute("href");
-
-            if (!targetId || targetId === "#") return;
-
-            const target = document.querySelector(targetId);
-
-            if (target) {
-                event.preventDefault();
-
-                target.scrollIntoView({
-                    behavior: reduceMotion ? "auto" : "smooth",
-                    block: "start",
+                    if (faqQuestion) {
+                        faqQuestion.setAttribute("aria-expanded", "false");
+                    }
                 });
-            }
-        });
+
+                if (!isAlreadyOpen) {
+                    item.classList.add("active");
+                    question.setAttribute("aria-expanded", "true");
+                }
+            },
+            { signal },
+        );
     });
-});
-// umrha detail page js start here
 
-document.addEventListener("DOMContentLoaded", function () {
-    // =================================
-    // GALLERY IMAGE SWITCHING
-    // =================================
+    const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+    ).matches;
 
+    document
+        .querySelectorAll('.umrah-page a[href^="#"], .about-page a[href^="#"]')
+        .forEach((link) => {
+            link.addEventListener(
+                "click",
+                (event) => {
+                    const targetId = link.getAttribute("href");
+
+                    if (!targetId || targetId === "#") {
+                        return;
+                    }
+
+                    const target = document.querySelector(targetId);
+
+                    if (target) {
+                        event.preventDefault();
+                        target.scrollIntoView({
+                            behavior: reduceMotion ? "auto" : "smooth",
+                            block: "start",
+                        });
+                    }
+                },
+                { signal },
+            );
+        });
+}
+
+function initUmrahDetailPage(signal) {
     const mainImage = document.getElementById("mainPackageImage");
     const thumbnails = document.querySelectorAll(".gallery-thumb");
 
-    thumbnails.forEach(function (thumbnail) {
-        thumbnail.addEventListener("click", function () {
-            const imageUrl = this.dataset.image;
+    thumbnails.forEach((thumbnail) => {
+        thumbnail.addEventListener(
+            "click",
+            function () {
+                const imageUrl = this.dataset.image;
 
-            if (!mainImage || !imageUrl) return;
+                if (!mainImage || !imageUrl) {
+                    return;
+                }
 
-            mainImage.style.opacity = "0.4";
+                mainImage.style.opacity = "0.4";
 
-            const newImage = new Image();
+                const newImage = new Image();
 
-            newImage.onload = function () {
-                mainImage.src = imageUrl;
-                mainImage.style.opacity = "1";
-            };
+                newImage.onload = function () {
+                    mainImage.src = imageUrl;
+                    mainImage.style.opacity = "1";
+                };
 
-            newImage.onerror = function () {
-                mainImage.style.opacity = "1";
-            };
+                newImage.onerror = function () {
+                    mainImage.style.opacity = "1";
+                };
 
-            newImage.src = imageUrl;
+                newImage.src = imageUrl;
 
-            thumbnails.forEach(function (item) {
-                item.classList.remove("active");
-            });
+                thumbnails.forEach((item) => {
+                    item.classList.remove("active");
+                });
 
-            this.classList.add("active");
-        });
+                this.classList.add("active");
+            },
+            { signal },
+        );
     });
-
-    // =================================
-    // DATE VALIDATION
-    // =================================
 
     const travelDate = document.getElementById("travel_date");
     const returnDate = document.getElementById("return_date");
 
     if (travelDate) {
-        const today = new Date();
-        const localToday = new Date(
-            today.getTime() - today.getTimezoneOffset() * 60000,
-        )
-            .toISOString()
-            .split("T")[0];
+        travelDate.min = getLocalToday();
 
-        travelDate.min = localToday;
+        travelDate.addEventListener(
+            "change",
+            function () {
+                if (returnDate) {
+                    returnDate.min = this.value;
 
-        travelDate.addEventListener("change", function () {
-            if (returnDate) {
-                returnDate.min = this.value;
-
-                if (returnDate.value && returnDate.value < this.value) {
-                    returnDate.value = "";
+                    if (returnDate.value && returnDate.value < this.value) {
+                        returnDate.value = "";
+                    }
                 }
-            }
-        });
+            },
+            { signal },
+        );
     }
-
-    // =================================
-    // BOOKING FORM VALIDATION
-    // =================================
 
     const bookingForm = document.getElementById("umrahBookingForm");
 
     if (bookingForm) {
-        bookingForm.addEventListener("submit", function (event) {
-            if (!bookingForm.checkValidity()) {
-                event.preventDefault();
-                bookingForm.reportValidity();
-                return;
-            }
+        bookingForm.addEventListener(
+            "submit",
+            (event) => {
+                if (!bookingForm.checkValidity()) {
+                    event.preventDefault();
+                    bookingForm.reportValidity();
+                    return;
+                }
 
-            if (
-                travelDate &&
-                returnDate &&
-                travelDate.value &&
-                returnDate.value &&
-                returnDate.value < travelDate.value
-            ) {
-                event.preventDefault();
-
-                returnDate.setCustomValidity(
-                    "Return date cannot be earlier than travel date.",
-                );
-
-                returnDate.reportValidity();
-                returnDate.setCustomValidity("");
-
-                return;
-            }
-        });
+                if (
+                    travelDate &&
+                    returnDate &&
+                    travelDate.value &&
+                    returnDate.value &&
+                    returnDate.value < travelDate.value
+                ) {
+                    event.preventDefault();
+                    returnDate.setCustomValidity(
+                        "Return date cannot be earlier than travel date.",
+                    );
+                    returnDate.reportValidity();
+                    returnDate.setCustomValidity("");
+                }
+            },
+            { signal },
+        );
     }
-});
-// polices js
+}
 
-document.addEventListener("DOMContentLoaded", function () {
-    const navLinks = document.querySelectorAll(".policy-nav a");
+function initPoliciesPage(signal) {
+    const policyNavLinks = document.querySelectorAll(".policy-nav a");
     const policySections = document.querySelectorAll(".policy-card");
 
-    // Smooth scroll
-    navLinks.forEach((link) => {
-        link.addEventListener("click", function (e) {
-            const targetId = this.getAttribute("href");
-            const target = document.querySelector(targetId);
+    if (policyNavLinks.length === 0 || policySections.length === 0) {
+        return;
+    }
 
-            if (target) {
-                e.preventDefault();
+    policyNavLinks.forEach((link) => {
+        link.addEventListener(
+            "click",
+            function (event) {
+                const targetId = this.getAttribute("href");
+                const target = targetId
+                    ? document.querySelector(targetId)
+                    : null;
 
-                target.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start",
-                });
+                if (target) {
+                    event.preventDefault();
+                    target.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start",
+                    });
 
-                navLinks.forEach((item) => {
-                    item.classList.remove("active");
-                });
+                    policyNavLinks.forEach((item) => {
+                        item.classList.remove("active");
+                    });
 
-                this.classList.add("active");
-            }
-        });
+                    this.classList.add("active");
+                }
+            },
+            { signal },
+        );
     });
 
-    // Active navigation while scrolling
     function updateActiveLink() {
         let currentSection = "";
 
@@ -450,11 +397,11 @@ document.addEventListener("DOMContentLoaded", function () {
             const sectionTop = section.getBoundingClientRect().top;
 
             if (sectionTop <= 160) {
-                currentSection = section.getAttribute("id");
+                currentSection = section.getAttribute("id") || "";
             }
         });
 
-        navLinks.forEach((link) => {
+        policyNavLinks.forEach((link) => {
             link.classList.remove("active");
 
             if (link.getAttribute("href") === "#" + currentSection) {
@@ -463,23 +410,32 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    window.addEventListener("scroll", updateActiveLink);
+    window.addEventListener("scroll", updateActiveLink, {
+        passive: true,
+        signal,
+    });
 
     updateActiveLink();
-});
+}
 
-// contract js
-const contactForm = document.getElementById("contactForm");
+function initPage() {
+    cleanupPageHandlers();
 
-contactForm.addEventListener("submit", function (event) {
-    event.preventDefault();
+    pageAbortController = new AbortController();
+    const { signal } = pageAbortController;
 
-    if (!contactForm.checkValidity()) {
-        contactForm.reportValidity();
-        return;
-    }
+    initNavbar(signal);
+    initRevealAnimations();
+    initBookingAndHomeForms(signal);
+    initUmrahPage(signal);
+    initUmrahDetailPage(signal);
+    initPoliciesPage(signal);
+}
 
-    document.getElementById("successMessage").classList.remove("hidden");
+document.addEventListener("livewire:navigated", initPage);
 
-    contactForm.reset();
-});
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPage, { once: true });
+} else {
+    initPage();
+}

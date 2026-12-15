@@ -29,7 +29,7 @@ new class extends Component {
             let Safwa help you take the next step.
         </p>
 
-        <a href="/contact" class="gold-btn mt-9 inline-flex">
+        <a wire:navigate.hover href="{{ route('contact') }}" class="gold-btn mt-9 inline-flex">
             Contact Our Team
             <i class="fa-solid fa-arrow-right ml-2"></i>
         </a>

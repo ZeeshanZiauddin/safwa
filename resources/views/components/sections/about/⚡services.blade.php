@@ -38,7 +38,7 @@ new class extends Component {
                         Explore Umrah travel arrangements with guidance
                         and package options to suit your needs.
                     </p>
-                    <a href="#" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
+                    <a wire:navigate.hover href="{{ route('umrah.list') }}" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             </article>
 
@@ -54,7 +54,7 @@ new class extends Component {
                         Get helpful information and assistance
                         as you prepare for your Hajj journey.
                     </p>
-                    <a href="#" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
+                    <a wire:navigate.hover href="{{ route('contact') }}" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             </article>
 
@@ -70,7 +70,7 @@ new class extends Component {
                         Plan comfortable family journeys with travel
                         options suited to your preferences.
                     </p>
-                    <a href="#" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
+                    <a wire:navigate.hover href="{{ route('contact') }}" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             </article>
 
@@ -86,7 +86,7 @@ new class extends Component {
                         Get assistance with flight options and
                         travel arrangements for your plans.
                     </p>
-                    <a href="#" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
+                    <a wire:navigate.hover href="{{ route('contact') }}" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             </article>
 
@@ -102,7 +102,7 @@ new class extends Component {
                         Discover accommodation options to help
                         make your stay more convenient.
                     </p>
-                    <a href="#" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
+                    <a wire:navigate.hover href="{{ route('contact') }}" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             </article>
 
@@ -118,7 +118,7 @@ new class extends Component {
                         Receive helpful guidance and assistance
                         throughout your travel planning process.
                     </p>
-                    <a href="#" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
+                    <a wire:navigate.hover href="{{ route('contact') }}" class="service-link">Explore More <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             </article>
 

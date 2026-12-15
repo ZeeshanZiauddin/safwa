@@ -15,7 +15,7 @@ new class extends Component {
         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10"></div>
     </div>
 
-    <div class="container mx-auto px-5 lg:px-10 relative z-10 py-24">
+    <div class="container mx-auto px-5 lg:px-10 relative z-10 pt-32 pb-24">
         <div class="max-w-3xl reveal">
 
             <span

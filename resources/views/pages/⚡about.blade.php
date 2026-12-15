@@ -1,13 +1,17 @@
 <?php
 
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 new class extends Component {
-    //
+    public function render(): View
+    {
+        return $this->view()->title('About Us');
+    }
 };
 ?>
 
-<div>
+<div class="about-page">
     <livewire:sections.about.hero />
     <livewire:sections.about.welcom-safwa />
     <livewire:sections.about.story />

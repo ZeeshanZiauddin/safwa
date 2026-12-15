@@ -40,7 +40,7 @@ new class extends Component {
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
 
-                    <a href="about.html" class="outline-btn border-white text-white hover:text-black">
+                    <a wire:navigate.hover href="{{ route('about') }}" class="outline-btn border-white text-white hover:text-black">
                         Discover Safwa
                     </a>
 
@@ -90,9 +90,13 @@ new class extends Component {
 
 
                     <!-- FLIGHT FORM -->
-                    <livewire:forms.flight />
+                    <div id="flights" class="booking-panel">
+                        <livewire:forms.flight />
+                    </div>
                     <!-- UMRAH FORM -->
-                    <livewire:forms.umrah />
+                    <div id="umrah" class="booking-panel hidden">
+                        <livewire:forms.umrah />
+                    </div>
 
                     <p class="text-center text-xs text-gray-400 mt-4">
                         <i class="fa-solid fa-shield-halved text-yellow-600 mr-1"></i>
