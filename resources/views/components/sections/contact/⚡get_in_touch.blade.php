@@ -1,10 +1,22 @@
 <?php
 
+use App\Support\CompanySettings;
 use Livewire\Component;
 
 new class extends Component
 {
-    //
+    /**
+     * @return array<string, mixed>
+     */
+    public function with(): array
+    {
+        return [
+            'phones' => CompanySettings::phones(),
+            'emails' => CompanySettings::emails(),
+            'address' => CompanySettings::address(),
+            'socialLinks' => CompanySettings::socialLinks(),
+        ];
+    }
 };
 ?>
 
@@ -70,11 +82,15 @@ new class extends Component
                                 <i class="fa-solid fa-phone"></i>
                             </div>
 
-                            <div>
-                                <span class="block text-gray-400 text-xs mb-1">Call Us</span>
-                                <a href="tel:+923001234567" class="text-white text-sm font-semibold hover:text-gold">
-                                    +92 300 1234567
-                                </a>
+                            <div class="flex flex-col gap-1">
+                                <span class="block text-gray-400 text-xs">Call Us</span>
+                                @foreach ($phones as $phone)
+                                    <a wire:key="contact-phone-{{ $loop->index }}"
+                                        href="tel:{{ CompanySettings::phoneHref($phone) }}"
+                                        class="text-white text-sm font-semibold hover:text-gold">
+                                        {{ $phone }}
+                                    </a>
+                                @endforeach
                             </div>
 
                         </div>
@@ -88,12 +104,14 @@ new class extends Component
                                 <i class="fa-solid fa-envelope"></i>
                             </div>
 
-                            <div>
-                                <span class="block text-gray-400 text-xs mb-1">Email Address</span>
-                                <a href="mailto:info@safwatravel.com"
-                                    class="text-white text-sm font-semibold hover:text-gold">
-                                    info@safwatravel.com
-                                </a>
+                            <div class="flex flex-col gap-1">
+                                <span class="block text-gray-400 text-xs">Email Address</span>
+                                @foreach ($emails as $email)
+                                    <a wire:key="contact-email-{{ $loop->index }}" href="mailto:{{ $email }}"
+                                        class="text-white text-sm font-semibold hover:text-gold">
+                                        {{ $email }}
+                                    </a>
+                                @endforeach
                             </div>
 
                         </div>
@@ -109,7 +127,7 @@ new class extends Component
 
                             <div>
                                 <span class="block text-gray-400 text-xs mb-1">Our Office</span>
-                                <span class="text-white text-sm font-semibold">Pakistan</span>
+                                <span class="text-white text-sm font-semibold">{{ $address }}</span>
                             </div>
 
                         </div>
@@ -131,38 +149,27 @@ new class extends Component
                         </div>
 
 
-                        <!-- SOCIAL MEDIA -->
-                        <div class="border-t border-white/15 pt-7">
+                        @if ($socialLinks !== [])
+                            <!-- SOCIAL MEDIA -->
+                            <div class="border-t border-white/15 pt-7">
 
-                            <span class="text-gold text-xs font-bold tracking-[2px]">
-                                FOLLOW US
-                            </span>
+                                <span class="text-gold text-xs font-bold tracking-[2px]">
+                                    FOLLOW US
+                                </span>
 
-                            <div class="flex gap-3 mt-5">
-
-                                <a href="#"
-                                    class="social-link w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white text-sm">
-                                    <i class="fa-brands fa-facebook-f"></i>
-                                </a>
-
-                                <a href="#"
-                                    class="social-link w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white text-sm">
-                                    <i class="fa-brands fa-instagram"></i>
-                                </a>
-
-                                <a href="#"
-                                    class="social-link w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white text-sm">
-                                    <i class="fa-brands fa-whatsapp"></i>
-                                </a>
-
-                                <a href="#"
-                                    class="social-link w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white text-sm">
-                                    <i class="fa-brands fa-linkedin-in"></i>
-                                </a>
+                                <div class="flex gap-3 mt-5">
+                                    @foreach ($socialLinks as $social)
+                                        <a wire:key="contact-social-{{ $social['key'] }}" href="{{ $social['url'] }}"
+                                            aria-label="{{ $social['label'] }}" title="{{ $social['label'] }}"
+                                            target="_blank" rel="noopener noreferrer"
+                                            class="social-link w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white text-sm">
+                                            <i class="{{ $social['icon'] }}"></i>
+                                        </a>
+                                    @endforeach
+                                </div>
 
                             </div>
-
-                        </div>
+                        @endif
 
                     </div>
                 </div>

@@ -50,7 +50,13 @@ new class extends Component
 
     public function render(): View
     {
-        return $this->view()->title('Thank You');
+        return $this->view()
+            ->title('Thank You')
+            ->layoutData([
+                'description' => 'Thank you for submitting your travel enquiry. Our team will review your details and contact you shortly.',
+                'noindex' => true,
+                'canonical' => route('thank-you'),
+            ]);
     }
 };
 ?>

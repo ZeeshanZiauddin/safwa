@@ -1,9 +1,20 @@
 <?php
 
+use App\Support\CompanySettings;
 use Livewire\Component;
 
-new class extends Component {
-    //
+new class extends Component
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function with(): array
+    {
+        return [
+            'logoUrl' => CompanySettings::logoUrl(),
+            'logoAlt' => CompanySettings::name().' Logo',
+        ];
+    }
 };
 ?>
 
@@ -12,7 +23,7 @@ new class extends Component {
         <div class="navbar-inner">
             <!-- LOGO -->
             <a wire:navigate.hover href="{{ route('home') }}" class="logo-wrapper">
-                <img class="header-logo" src="{{ asset('logo.png') }}" alt="Safwa Travel Logo">
+                <img class="header-logo" src="{{ $logoUrl }}" alt="{{ $logoAlt }}">
             </a>
             <!-- NAVIGATION -->
             <nav class="nav-links" id="navLinks">

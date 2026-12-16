@@ -3706,6 +3706,23 @@ html {
     text-decoration: none;
 }
 
+.policy-hero--compact {
+    min-height: 220px;
+}
+
+.policy-hero--compact .policy-hero-content {
+    padding: 120px 20px 36px;
+}
+
+.policy-hero--compact h1 {
+    font-size: clamp(28px, 3.8vw, 42px);
+    margin: 0 0 10px;
+}
+
+.policy-hero--compact .hero-breadcrumb {
+    margin-top: 10px;
+}
+
 /* =====================================
    MAIN SECTION
 ===================================== */

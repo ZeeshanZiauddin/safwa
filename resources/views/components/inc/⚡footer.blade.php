@@ -1,10 +1,26 @@
 <?php
 
+use App\Enums\PolicyType;
+use App\Support\CompanySettings;
 use Livewire\Component;
 
 new class extends Component
 {
-    //
+    /**
+     * @return array<string, mixed>
+     */
+    public function with(): array
+    {
+        return [
+            'companyName' => CompanySettings::name(),
+            'footerText' => CompanySettings::footerText(),
+            'address' => CompanySettings::address(),
+            'phones' => CompanySettings::phones(),
+            'emails' => CompanySettings::emails(),
+            'socialLinks' => CompanySettings::socialLinks(),
+            'policies' => PolicyType::cases(),
+        ];
+    }
 };
 ?>
 
@@ -17,7 +33,7 @@ new class extends Component
             <!-- BRAND -->
             <div class="footer-brand">
 
-                <a href="index.html" class="brand-logo">
+                <a wire:navigate.hover href="{{ route('home') }}" class="brand-logo">
                     <div>
                         SAFWA<span>.</span>
                         <small>TRAVEL & TOURS</small>
@@ -25,29 +41,21 @@ new class extends Component
                 </a>
 
                 <p>
-                    Making your sacred journey meaningful through
-                    thoughtful planning, dedicated assistance
-                    and comfortable travel arrangements.
+                    {{ $footerText }}
                 </p>
 
-                <div class="flex gap-3 mt-6">
-
-                    <a href="#"
-                        class="w-9 h-9 rounded-full border border-gray-700 flex items-center justify-center hover:bg-yellow-600 transition">
-                        <i class="fa-brands fa-facebook-f text-xs"></i>
-                    </a>
-
-                    <a href="#"
-                        class="w-9 h-9 rounded-full border border-gray-700 flex items-center justify-center hover:bg-yellow-600 transition">
-                        <i class="fa-brands fa-instagram text-xs"></i>
-                    </a>
-
-                    <a href="#"
-                        class="w-9 h-9 rounded-full border border-gray-700 flex items-center justify-center hover:bg-yellow-600 transition">
-                        <i class="fa-brands fa-whatsapp text-xs"></i>
-                    </a>
-
-                </div>
+                @if ($socialLinks !== [])
+                    <div class="flex gap-3 mt-6">
+                        @foreach ($socialLinks as $social)
+                            <a wire:key="footer-social-{{ $social['key'] }}" href="{{ $social['url'] }}"
+                                aria-label="{{ $social['label'] }}" title="{{ $social['label'] }}" target="_blank"
+                                rel="noopener noreferrer"
+                                class="w-9 h-9 rounded-full border border-gray-700 flex items-center justify-center hover:bg-yellow-600 transition">
+                                <i class="{{ $social['icon'] }} text-xs"></i>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
 
             </div>
 
@@ -58,11 +66,11 @@ new class extends Component
                 <h4>Quick Links</h4>
 
                 <div class="footer-links">
-                    <a href="index.html">Home</a>
+                    <a wire:navigate.hover href="{{ route('home') }}">Home</a>
                     <a wire:navigate.hover href="{{ route('about') }}">About Us</a>
-                    <a href="umrah.html">Umrah</a>
-                    <a href="umrah-list.html">Umrah Packages</a>
-                    <a href="contact.html">Contact Us</a>
+                    <a wire:navigate.hover href="{{ route('umrah.show') }}">Umrah</a>
+                    <a wire:navigate.hover href="{{ route('umrah.list') }}">Umrah Packages</a>
+                    <a wire:navigate.hover href="{{ route('contact') }}">Contact Us</a>
                 </div>
 
             </div>
@@ -74,10 +82,13 @@ new class extends Component
                 <h4>Information</h4>
 
                 <div class="footer-links">
-                    <a href="policies.html">Privacy Policy</a>
-                    <a href="policies.html">Terms & Conditions</a>
-                    <a href="policies.html">Cancellation Policy</a>
-                    <a href="policies.html">Refund Policy</a>
+                    @foreach ($policies as $policy)
+                        <a wire:key="footer-policy-{{ $policy->value }}"
+                            wire:navigate.hover
+                            href="{{ route('policies.show', ['slug' => $policy->slug()]) }}">
+                            {{ $policy->title() }}
+                        </a>
+                    @endforeach
                 </div>
 
             </div>
@@ -92,18 +103,22 @@ new class extends Component
 
                     <p>
                         <i class="fa-solid fa-location-dot"></i>
-                        Lahore, Pakistan
+                        {{ $address }}
                     </p>
 
-                    <p>
-                        <i class="fa-solid fa-phone"></i>
-                        +92 300 1234567
-                    </p>
+                    @foreach ($phones as $phone)
+                        <p wire:key="footer-phone-{{ $loop->index }}">
+                            <i class="fa-solid fa-phone"></i>
+                            <a href="tel:{{ CompanySettings::phoneHref($phone) }}">{{ $phone }}</a>
+                        </p>
+                    @endforeach
 
-                    <p>
-                        <i class="fa-solid fa-envelope"></i>
-                        info@safwatravel.com
-                    </p>
+                    @foreach ($emails as $email)
+                        <p wire:key="footer-email-{{ $loop->index }}">
+                            <i class="fa-solid fa-envelope"></i>
+                            <a href="mailto:{{ $email }}">{{ $email }}</a>
+                        </p>
+                    @endforeach
 
                     <p>
                         <i class="fa-regular fa-clock"></i>
@@ -120,7 +135,7 @@ new class extends Component
         <div class="footer-bottom">
 
             <p>
-                © 2026 Safwa Travel. All Rights Reserved.
+                © {{ date('Y') }} {{ $companyName }}. All Rights Reserved.
             </p>
 
             <p>

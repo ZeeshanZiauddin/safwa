@@ -171,8 +171,8 @@ function initBookingAndHomeForms(signal) {
 }
 
 function initUmrahPage(signal) {
-    const filterButtons = document.querySelectorAll(".package-filter");
-    const packageCards = document.querySelectorAll(".package-card");
+    const filterButtons = document.querySelectorAll(".package-filter:not([data-alpine-filter])");
+    const packageCards = document.querySelectorAll(".package-card:not([data-alpine-filter])");
 
     filterButtons.forEach((button) => {
         button.addEventListener(

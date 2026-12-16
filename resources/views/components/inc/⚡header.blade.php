@@ -1,10 +1,26 @@
 <?php
 
+use App\Support\CompanySettings;
 use Livewire\Component;
 
 new class extends Component
 {
-    //
+    /**
+     * @return array<string, mixed>
+     */
+    public function with(): array
+    {
+        $phones = CompanySettings::phones();
+        $emails = CompanySettings::emails();
+
+        return [
+            'phone' => $phones[0],
+            'phoneHref' => CompanySettings::phoneHref($phones[0]),
+            'email' => $emails[0],
+            'address' => CompanySettings::address(),
+            'socialLinks' => CompanySettings::socialLinks(),
+        ];
+    }
 };
 ?>
 <div class="top-bar flex justify-center">
@@ -15,34 +31,32 @@ new class extends Component
 
                 <span>
                     <i class="fa-solid fa-phone"></i>
-                    +92 300 1234567
+                    <a href="tel:{{ $phoneHref }}">{{ $phone }}</a>
                 </span>
 
                 <span>
                     <i class="fa-solid fa-envelope"></i>
-                    info@safwatravel.com
+                    <a href="mailto:{{ $email }}">{{ $email }}</a>
                 </span>
 
                 <span class="top-location">
                     <i class="fa-solid fa-location-dot"></i>
-                    Lahore, Pakistan
+                    {{ $address }}
                 </span>
 
             </div>
 
-            <div class="top-social">
-                <a href="#" aria-label="Facebook">
-                    <i class="fa-brands fa-facebook-f"></i>
-                </a>
-
-                <a href="#" aria-label="Instagram">
-                    <i class="fa-brands fa-instagram"></i>
-                </a>
-
-                <a href="#" aria-label="WhatsApp">
-                    <i class="fa-brands fa-whatsapp"></i>
-                </a>
-            </div>
+            @if ($socialLinks !== [])
+                <div class="top-social">
+                    @foreach ($socialLinks as $social)
+                        <a wire:key="header-social-{{ $social['key'] }}" href="{{ $social['url'] }}"
+                            aria-label="{{ $social['label'] }}" title="{{ $social['label'] }}" target="_blank"
+                            rel="noopener noreferrer">
+                            <i class="{{ $social['icon'] }}"></i>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
 
         </div>
     </div>

@@ -21,7 +21,6 @@ use Inerba\DbConfig\AbstractPageSettings;
 
 class GeneralSettings extends AbstractPageSettings
 {
-
     /**
      * @var array<string, mixed> | null
      */
@@ -47,12 +46,12 @@ class GeneralSettings extends AbstractPageSettings
     {
         return [
             'company' => [
-                'name' => 'My Digital Platform',
-                'footer_text' => 'My Digital Platform',
-                'whatsapp' => '+10000000000',
-                'address' => '123 Tech Street, Suite 100',
-                'phones' => ['+10000000000'],
-                'emails' => ['info@yourdomain.com'],
+                'name' => 'Safwa Travel',
+                'footer_text' => 'Making your sacred journey meaningful through thoughtful planning, dedicated assistance and comfortable travel arrangements.',
+                'whatsapp' => '+92 300 1234567',
+                'address' => 'Lahore, Pakistan',
+                'phones' => ['+92 300 1234567'],
+                'emails' => ['info@safwatravel.com'],
                 'social_links' => [],
                 'terms' => '',
             ],
@@ -105,14 +104,21 @@ class GeneralSettings extends AbstractPageSettings
                                                     FileUpload::make('logo')
                                                         ->label('Main Logo')
                                                         ->image()
+                                                        ->disk('public')
                                                         ->directory('settings')
-                                                        ->visibility('public'),
+                                                        ->visibility('public')
+                                                        ->optimize('webp', 85)
+                                                        ->maxImageWidth(600),
 
                                                     FileUpload::make('favicon')
                                                         ->label('Favicon')
                                                         ->image()
+                                                        ->disk('public')
                                                         ->directory('settings')
-                                                        ->visibility('public'),
+                                                        ->visibility('public')
+                                                        ->optimize('webp', 90)
+                                                        ->maxImageWidth(180)
+                                                        ->maxImageHeight(180),
                                                 ]),
                                             ]),
 
@@ -152,16 +158,17 @@ class GeneralSettings extends AbstractPageSettings
                                             ]),
 
                                         Section::make('Social Links')
-                                            ->description('Add the profile URLs you want to display in the website footer.')
+                                            ->description('Add the profile URLs you want to display across the website.')
                                             ->statePath('social_links')
                                             ->columns(2)
                                             ->schema(collect([
+                                                'facebook' => 'Facebook',
                                                 'instagram' => 'Instagram',
                                                 'tiktok' => 'TikTok',
-                                                'facebook' => 'Facebook',
                                                 'x' => 'X (Twitter)',
+                                                'linkedin' => 'LinkedIn',
                                             ])->map(
-                                                fn(string $label, string $platform): TextInput => TextInput::make($platform)
+                                                fn (string $label, string $platform): TextInput => TextInput::make($platform)
                                                     ->label($label)
                                                     ->type('url')
                                                     ->rule('url:http,https')
@@ -174,14 +181,14 @@ class GeneralSettings extends AbstractPageSettings
                             ->schema(
                                 collect(PolicyType::cases())
                                     ->map(
-                                        fn(PolicyType $policy) => Section::make(
+                                        fn (PolicyType $policy) => Section::make(
                                             $policy->title()
                                         )
                                             ->description($policy->description())
                                             ->icon($policy->icon())
                                             ->schema([
                                                 RichEditor::make(
-                                                    'policies.' . $policy->value
+                                                    'policies.'.$policy->value
                                                 )
                                                     ->label($policy->title())
                                                     ->toolbarButtons([

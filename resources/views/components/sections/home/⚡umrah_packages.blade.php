@@ -1,9 +1,32 @@
 <?php
 
+use App\Models\UmrahPackage;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 
-new class extends Component {
-    //
+new class extends Component
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function with(): array
+    {
+        try {
+            $packages = UmrahPackage::query()
+                ->active()
+                ->with('category')
+                ->orderByDesc('is_featured')
+                ->ordered()
+                ->limit(6)
+                ->get();
+        } catch (\Throwable) {
+            $packages = new Collection;
+        }
+
+        return [
+            'packages' => $packages,
+        ];
+    }
 };
 ?>
 
@@ -26,117 +49,81 @@ new class extends Component {
                 </p>
             </div>
 
-            <a href="umrah-list.html" class="outline-btn">
+            <a wire:navigate.hover href="{{ route('umrah.list') }}" class="outline-btn">
                 View All Packages
                 <i class="fa-solid fa-arrow-right ml-2"></i>
             </a>
 
         </div>
 
+        @if ($packages->isNotEmpty())
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+                @foreach ($packages as $package)
+                    <article wire:key="home-package-{{ $package->id }}" class="package-card">
 
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+                        <a wire:navigate.hover href="{{ $package->url() }}" class="package-image block">
+                            <img src="{{ $package->featuredImageUrl() }}"
+                                alt="{{ $package->title }}"
+                                loading="lazy">
 
-            <!-- PACKAGE 1 -->
-            <div class="package-card">
+                            @if (filled($package->badge_text) || $package->category)
+                                <span class="package-badge">
+                                    {{ strtoupper($package->badge_text ?: $package->category->name) }}
+                                </span>
+                            @endif
+                        </a>
 
-                <div class="package-image">
-                    <img src="https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=900&q=85"
-                        alt="Economy Umrah">
-                    <span class="package-badge">POPULAR CHOICE</span>
-                </div>
+                        <div class="package-content">
 
-                <div class="package-content">
+                            @if ($package->category)
+                                <span class="text-[10px] font-bold uppercase tracking-[2px] text-[#A88619]">
+                                    {{ $package->category->name }}
+                                </span>
+                            @endif
 
-                    <h3>Economy Umrah Package</h3>
+                            <h3 class="mt-1">
+                                <a wire:navigate.hover href="{{ $package->url() }}" class="hover:text-[#A88619] transition">
+                                    {{ $package->title }}
+                                </a>
+                            </h3>
 
-                    <div class="package-meta">
-                        <span><i class="fa-regular fa-calendar"></i> Flexible Dates</span>
-                        <span><i class="fa-solid fa-hotel"></i> Accommodation</span>
-                    </div>
+                            <div class="package-meta">
+                                <span>
+                                    <i class="fa-regular fa-calendar"></i>
+                                    {{ $package->duration ?: ($package->dates_label ?: 'Flexible Dates') }}
+                                </span>
+                                <span>
+                                    <i class="fa-solid fa-hotel"></i>
+                                    {{ $package->accommodation_summary ?: 'Hotel Stay' }}
+                                </span>
+                            </div>
 
-                    <div class="package-bottom">
-                        <div class="package-price">
-                            <small>Package Details</small>
-                            <strong>Get a Quote</strong>
+                            <div class="package-bottom">
+                                <div class="package-price">
+                                    <small>{{ $package->price ? ($package->price_label ?: 'Starting From') : 'Package Details' }}</small>
+                                    <strong>{{ $package->formattedPrice() }}</strong>
+                                </div>
+
+                                <a wire:navigate.hover href="{{ $package->url() }}" class="package-link">
+                                    Explore <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+
                         </div>
 
-                        <a href="umrah-list.html" class="package-link">
-                            Explore <i class="fa-solid fa-arrow-right ml-1"></i>
-                        </a>
-                    </div>
-
-                </div>
-
+                    </article>
+                @endforeach
             </div>
-
-
-            <!-- PACKAGE 2 -->
-            <div class="package-card">
-
-                <div class="package-image">
-                    <img src="https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=900&q=85"
-                        alt="Standard Umrah">
-                    <span class="package-badge">COMFORT PACKAGE</span>
-                </div>
-
-                <div class="package-content">
-
-                    <h3>Standard Umrah Package</h3>
-
-                    <div class="package-meta">
-                        <span><i class="fa-regular fa-calendar"></i> Flexible Dates</span>
-                        <span><i class="fa-solid fa-hotel"></i> Hotel Stay</span>
-                    </div>
-
-                    <div class="package-bottom">
-                        <div class="package-price">
-                            <small>Package Details</small>
-                            <strong>Get a Quote</strong>
-                        </div>
-
-                        <a href="umrah-list.html" class="package-link">
-                            Explore <i class="fa-solid fa-arrow-right ml-1"></i>
-                        </a>
-                    </div>
-
-                </div>
-
+        @else
+            <div class="rounded-2xl border border-[#e9e3d8] bg-white p-10 text-center">
+                <p class="text-sm text-gray-500">
+                    New Umrah packages are being prepared.
+                    <a wire:navigate.hover href="{{ route('contact') }}" class="font-semibold text-[#A88619] underline">
+                        Contact our team
+                    </a>
+                    for a personalized quotation.
+                </p>
             </div>
-
-
-            <!-- PACKAGE 3 -->
-            <div class="package-card">
-
-                <div class="package-image">
-                    <img src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=900&q=85"
-                        alt="Premium Umrah">
-                    <span class="package-badge">PREMIUM EXPERIENCE</span>
-                </div>
-
-                <div class="package-content">
-
-                    <h3>Premium Umrah Package</h3>
-
-                    <div class="package-meta">
-                        <span><i class="fa-regular fa-calendar"></i> Flexible Dates</span>
-                        <span><i class="fa-solid fa-star"></i> Premium Service</span>
-                    </div>
-
-                    <div class="package-bottom">
-                        <div class="package-price">
-                            <small>Package Details</small>
-                            <strong>Get a Quote</strong>
-                        </div>
-
-                        <a href="umrah-list.html" class="package-link">
-                            Explore <i class="fa-solid fa-arrow-right ml-1"></i>
-                        </a>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
+        @endif
     </div>
 </section>

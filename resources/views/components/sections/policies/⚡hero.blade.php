@@ -4,22 +4,30 @@ use Livewire\Component;
 
 new class extends Component
 {
-    //
+    public string $title = 'Our Travel Policies';
+
+    public string $description = 'Everything you need to know about our booking terms, payments, cancellations and travel guidelines.';
+
+    public ?string $breadcrumbCurrent = null;
 };
 ?>
-  <section class="policy-hero">
+<section class="policy-hero">
     <div class="policy-hero-overlay"></div>
     <div class="policy-hero-content">
-        {{-- <span class="policy-tag">SAFWA TRAVEL</span> --}}
-        <h1>Our Travel Policies</h1>
+        <h1>{{ $title }}</h1>
         <p>
-            Everything you need to know about our booking terms,
-            payments, cancellations and travel guidelines.
+            {{ $description }}
         </p>
         <div class="hero-breadcrumb">
-            <a href="/">Home</a>
+            <a wire:navigate.hover href="{{ route('home') }}">Home</a>
             <span>/</span>
-            <span>Travel Policies</span>
+            @if ($breadcrumbCurrent)
+                <a wire:navigate.hover href="{{ route('policies.list') }}">Travel Policies</a>
+                <span>/</span>
+                <span>{{ $breadcrumbCurrent }}</span>
+            @else
+                <span>Travel Policies</span>
+            @endif
         </div>
     </div>
 </section>

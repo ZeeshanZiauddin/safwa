@@ -1,9 +1,19 @@
 <?php
 
+use App\Support\UmrahSeo;
 use Livewire\Component;
 
-new class extends Component {
-    //
+new class extends Component
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function with(): array
+    {
+        return [
+            'faqs' => UmrahSeo::defaultFaqs(),
+        ];
+    }
 };
 ?>
 <section class="py-24 bg-[#F8F6F0]">
@@ -39,7 +49,7 @@ new class extends Component {
                         package options and booking requirements.
                     </p>
 
-                    <a href="/contact" class="gold-btn mt-6">
+                    <a wire:navigate.hover href="{{ route('contact') }}" class="gold-btn mt-6">
                         Contact Us
                         <i class="fa-solid fa-arrow-right ml-2"></i>
                     </a>
@@ -50,116 +60,20 @@ new class extends Component {
 
 
             <div class="faq-list reveal">
+                @foreach ($faqs as $faq)
+                    <div wire:key="umrah-faq-{{ $loop->index }}" class="faq-item {{ $loop->first ? 'active' : '' }}">
 
-                <div class="faq-item active">
+                        <button type="button" class="faq-question" aria-expanded="{{ $loop->first ? 'true' : 'false' }}">
+                            <span>{{ $faq['question'] }}</span>
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
 
-                    <button class="faq-question" aria-expanded="true">
-                        <span>What is included in an Umrah package?</span>
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
+                        <div class="faq-answer">
+                            <p>{{ $faq['answer'] }}</p>
+                        </div>
 
-                    <div class="faq-answer">
-                        <p>
-                            Package inclusions depend on the selected option.
-                            They may include flights, accommodation, transportation
-                            and visa-related assistance. Confirm all inclusions
-                            with our team before booking.
-                        </p>
                     </div>
-
-                </div>
-
-
-                <div class="faq-item">
-
-                    <button class="faq-question" aria-expanded="false">
-                        <span>How can I book an Umrah package?</span>
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-
-                    <div class="faq-answer">
-                        <p>
-                            Contact Safwa with your preferred travel dates,
-                            number of travelers and package requirements.
-                            Our team can guide you through the enquiry process.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <div class="faq-item">
-
-                    <button class="faq-question" aria-expanded="false">
-                        <span>Can I choose my hotel?</span>
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-
-                    <div class="faq-answer">
-                        <p>
-                            Hotel preferences can be discussed during your enquiry.
-                            Available hotels, location, room types and prices
-                            depend on your selected package and availability.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <div class="faq-item">
-
-                    <button class="faq-question" aria-expanded="false">
-                        <span>What documents are required for Umrah?</span>
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-
-                    <div class="faq-answer">
-                        <p>
-                            Requirements may include a valid passport and
-                            other documents according to current Saudi
-                            regulations. Contact our team for up-to-date
-                            requirements before travelling.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <div class="faq-item">
-
-                    <button class="faq-question" aria-expanded="false">
-                        <span>Can families travel together?</span>
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-
-                    <div class="faq-answer">
-                        <p>
-                            Yes, you can enquire about family travel arrangements.
-                            Share the number of adults and children so that
-                            suitable options can be discussed.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <div class="faq-item">
-
-                    <button class="faq-question" aria-expanded="false">
-                        <span>How can I get current package prices?</span>
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-
-                    <div class="faq-answer">
-                        <p>
-                            Package prices vary according to dates, hotels,
-                            flights, duration and availability. Contact Safwa
-                            to request a current quotation.
-                        </p>
-                    </div>
-
-                </div>
-
+                @endforeach
             </div>
 
         </div>

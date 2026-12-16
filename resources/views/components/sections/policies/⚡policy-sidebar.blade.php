@@ -1,9 +1,31 @@
 <?php
 
+use App\Enums\PolicyType;
 use Livewire\Component;
 
-new class extends Component {
-    //
+new class extends Component
+{
+    public ?PolicyType $activePolicy = null;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function with(): array
+    {
+        return [
+            'policies' => PolicyType::cases(),
+        ];
+    }
+
+    public function faIcon(PolicyType $policy): string
+    {
+        return match ($policy) {
+            PolicyType::TermsAndConditions => 'fa-regular fa-file-lines',
+            PolicyType::RefundPolicy => 'fa-solid fa-wallet',
+            PolicyType::PrivacyPolicy => 'fa-solid fa-shield-halved',
+            PolicyType::CookiePolicy => 'fa-solid fa-cookie-bite',
+        };
+    }
 };
 ?>
 
@@ -24,97 +46,22 @@ new class extends Component {
 
 
     <nav class="p-4">
-
-        <a href="#booking"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-regular fa-calendar-check w-5 text-[#dda555]"></i>
-                Booking Policy
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
-        <a href="#payment"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-regular fa-credit-card w-5 text-[#dda555]"></i>
-                Payment Policy
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
-        <a href="#cancellation"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-solid fa-ban w-5 text-[#dda555]"></i>
-                Cancellation Policy
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
-        <a href="#refund"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-solid fa-wallet w-5 text-[#dda555]"></i>
-                Refund Policy
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
-        <a href="#documents"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-regular fa-file-lines w-5 text-[#dda555]"></i>
-                Travel Documents
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
-        <a href="#visa"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-solid fa-passport w-5 text-[#dda555]"></i>
-                Visa Policy
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
-        <a href="#hotel"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-solid fa-hotel w-5 text-[#dda555]"></i>
-                Hotel Policy
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
-        <a href="#transport"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-solid fa-car w-5 text-[#dda555]"></i>
-                Transportation
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
-        <a href="#responsibility"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-solid fa-user-shield w-5 text-[#dda555]"></i>
-                Customer Responsibility
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
-        <a href="#contact-policy"
-            class="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-[#292929] transition hover:bg-[#f8f5ef] hover:text-[#dda555]">
-            <span class="flex items-center gap-3">
-                <i class="fa-regular fa-circle-question w-5 text-[#dda555]"></i>
-                General Information
-            </span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
-        </a>
-
+        @foreach ($policies as $policy)
+            <a wire:key="policy-sidebar-{{ $policy->value }}"
+                wire:navigate.hover
+                href="{{ route('policies.show', ['slug' => $policy->slug()]) }}"
+                @class([
+                    'group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-[#f8f5ef] hover:text-[#dda555]',
+                    'bg-[#f8f5ef] text-[#dda555]' => $activePolicy === $policy,
+                    'text-[#292929]' => $activePolicy !== $policy,
+                ])>
+                <span class="flex items-center gap-3">
+                    <i class="{{ $this->faIcon($policy) }} w-5 text-[#dda555]"></i>
+                    {{ $policy->title() }}
+                </span>
+                <i class="fa-solid fa-chevron-right text-[10px] text-[#777777] transition group-hover:translate-x-1"></i>
+            </a>
+        @endforeach
     </nav>
 
 
@@ -134,7 +81,7 @@ new class extends Component {
             Our team is here to help.
         </p>
 
-        <a href="#contact"
+        <a wire:navigate.hover href="{{ route('contact') }}"
             class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#111111] transition hover:text-[#dda555]">
             Get In Touch
             <i class="fa-solid fa-arrow-right"></i>
