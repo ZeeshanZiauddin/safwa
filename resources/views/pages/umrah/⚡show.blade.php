@@ -92,10 +92,10 @@ new class extends Component
                 <aside id="book" class="lg:col-span-4 min-w-0 grid grid-cols-1 gap-6 lg:sticky lg:top-28">
 
                     <!-- BOOKING FORM CARD -->
-                    <div class="bg-white border border-[#eae6dc] rounded-2xl shadow-sm overflow-hidden">
+                    <div class="bg-white border border-[#eae6dc] rounded-2xl shadow-sm">
 
                         <!-- FORM HEADER -->
-                        <div class="bg-[#303b32] p-6 md:p-7 text-white">
+                        <div class="bg-[#303b32] p-6 md:p-7 text-white rounded-t-2xl">
 
                             <span class="text-[#d7b978] text-[10px] tracking-[2px] font-semibold">
                                 START YOUR JOURNEY

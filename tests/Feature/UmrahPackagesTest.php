@@ -228,7 +228,9 @@ test('umrah show page displays full package details, seo tags, and touristtrip p
         ->assertSee('"price":"1950.00"', false)
         ->assertSee('"priceCurrency":"GBP"', false)
         ->assertSee('Makkah Stay — Swissotel Makkah', false)
-        ->assertSee('Madinah Stay — Pullman Zamzam Madinah', false);
+        ->assertSee('Madinah Stay — Pullman Zamzam Madinah', false)
+        ->assertSee('safwaDatePicker', false)
+        ->assertDontSee('type="date"', false);
 });
 
 test('umrah show page returns 404 for unknown or inactive package slugs', function () {
@@ -269,7 +271,67 @@ test('umrah package detail booking form creates a validated umrah lead and redir
         ->and($lead->form_type)->toBe(LeadFormType::Umrah)
         ->and($lead->data['package'])->toBe('Royal 5-Star Umrah 2026')
         ->and($lead->data['name'])->toBe('Tariq Mahmood')
-        ->and($lead->data['departure_city'])->toBe('London');
+        ->and($lead->data['departure_city'])->toBe('London')
+        ->and($lead->page_url)->not->toBeEmpty();
+});
+
+test('umrah package detail booking form rejects invalid dates and fields without creating a lead', function () {
+    $this->travelTo('2026-12-16 10:00:00');
+
+    Livewire::test('forms.package_list_form', ['packageName' => 'Royal 5-Star Umrah 2026'])
+        ->set('name', 'A')
+        ->set('email', 'bad-email')
+        ->set('phone', 'abc!')
+        ->set('departure_city', 'InvalidCity')
+        ->set('travel_date', '2026-12-10')
+        ->set('return_date', '2026-12-05')
+        ->set('adults', '99')
+        ->set('children', '99')
+        ->set('room_preference', 'Penthouse')
+        ->set('budget', 'InvalidBudget')
+        ->call('submit')
+        ->assertHasErrors([
+            'name' => 'min',
+            'email' => 'email',
+            'phone' => 'min',
+            'departure_city' => 'in',
+            'travel_date' => 'after_or_equal',
+            'return_date' => 'after_or_equal',
+            'adults' => 'in',
+            'children' => 'in',
+            'room_preference' => 'in',
+            'budget' => 'in',
+        ])
+        ->assertNoRedirect();
+
+    expect(Lead::query()->count())->toBe(0);
+});
+
+test('umrah package detail booking form allows optional return date, budget, and message to be blank', function () {
+    $this->travelTo('2026-12-16 10:00:00');
+
+    Livewire::test('forms.package_list_form', ['packageName' => 'Economy Umrah Package 2026'])
+        ->set('name', 'Sara Ali')
+        ->set('email', 'sara@example.com')
+        ->set('phone', '+44 7700 900123')
+        ->set('departure_city', 'Manchester')
+        ->set('travel_date', '2026-12-28')
+        ->set('return_date', '')
+        ->set('adults', '2')
+        ->set('children', '0')
+        ->set('room_preference', 'Double')
+        ->set('budget', '')
+        ->set('message', '')
+        ->call('submit')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('thank-you'));
+
+    $lead = Lead::query()->first();
+
+    expect($lead)->not->toBeNull()
+        ->and($lead->data['return_date'])->toBeNull()
+        ->and($lead->data['budget'])->toBeNull()
+        ->and($lead->data['message'])->toBeNull();
 });
 
 test('xml sitemap lists active umrah packages and excludes inactive ones', function () {
